@@ -11,6 +11,11 @@ FAIL. Standard library only.
 
 Use --privacy-text / --term-text when a page renders with JavaScript: extract its visible
 text in ego-browser, save it to a file, and pass the file here.
+
+Optional intake key login_start_urls: the service's own login-start URLs. The script reads the
+redirect to the Kakao authorize URL without following it, and fails when it carries `scope`.
+It prints only the status, the host and `scope`: the redirect also carries the REST API key.
+Each URL is requested once; a service may log one login-start event per request.
 """
 
 import argparse
@@ -21,6 +26,7 @@ import re
 import ssl
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) kakao-sync-precheck"
@@ -82,6 +88,60 @@ def fetch(url):
         return e.code, url, ""
     except Exception as e:  # network, TLS, timeout
         return None, None, str(e)
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None  # urllib then raises HTTPError, and we read the Location ourselves
+
+
+NO_REDIRECT = urllib.request.build_opener(_NoRedirect, urllib.request.HTTPSHandler(context=SSL_CTX))
+KAUTH_HOST = "kauth.kakao.com"
+
+
+def redirect_to_kakao(url, max_hops=5):
+    """Follow same-site redirects only. Return (status, location, error).
+
+    location is the first Location that leaves the site (Kakao or not), or None.
+    The Kakao authorize URL is never requested.
+    """
+    for _ in range(max_hops):
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "ko"})
+        try:
+            with NO_REDIRECT.open(req, timeout=TIMEOUT) as r:
+                return r.status, None, None
+        except urllib.error.HTTPError as e:
+            loc = e.headers.get("Location") if 300 <= e.code < 400 else None
+            if not loc:
+                return e.code, None, None
+            loc = urllib.parse.urljoin(url, loc)
+            if urllib.parse.urlsplit(loc).hostname != urllib.parse.urlsplit(url).hostname:
+                return e.code, loc, None
+            url = loc
+        except Exception as e:  # network, TLS, timeout
+            return None, None, str(e)
+    return None, None, f"more than {max_hops} same-site redirects"
+
+
+def check_login_start(url, offline):
+    cid = "login.scope"
+    if offline:
+        out("WARN", cid, f"offline: not fetched {url}")
+        return
+    status, loc, err = redirect_to_kakao(url)
+    if status is None:
+        out("WARN", cid, f"unreachable {url}: {err}")
+        return
+    parts = urllib.parse.urlsplit(loc or "")
+    if parts.hostname != KAUTH_HOST or not parts.path.startswith("/oauth/authorize"):
+        where = f"redirect to {parts.hostname}" if loc else "no redirect"
+        out("WARN", cid, f"HTTP {status} from {url}, {where}; not the Kakao authorize URL. Check it in ego-browser (a JavaScript SDK login has no redirect)")
+        return
+    scope = urllib.parse.parse_qs(parts.query).get("scope")
+    if scope:
+        out("FAIL", cid, f"{url} sends scope={scope[0]} on first login; a scope list drops console items and forces listed items on existing members (api-readback.md 1)")
+    else:
+        out("PASS", cid, f"{url} -> {KAUTH_HOST}/oauth/authorize, no scope")
 
 
 def html_to_text(body):
@@ -168,6 +228,10 @@ def main():
             out("WARN", "redirect.query", f"query string in redirect URI ({uri}); doc says the path cannot carry arbitrary parameters. It must match the request byte for byte")
     if not it.get("redirect_uris"):
         out("FAIL", "redirect.present", "no redirect URI in intake")
+
+    # --- Login start: what the authorize URL really sends ------------------------
+    for url in it.get("login_start_urls", []):
+        check_login_start(url, a.offline)
 
     # --- Scopes ----------------------------------------------------------------
     for s in scopes:

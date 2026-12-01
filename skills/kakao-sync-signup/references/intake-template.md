@@ -79,7 +79,9 @@ Explain in two sentences, then ask yes/no:
 > 앱 멤버에게만 미리 띄워 볼 수 있어서, 심사 전에 화면을 확인하거나 아직 출시 전인 서비스를 시험할 때 써요.
 
 Recommend yes when: the service is pre-launch, or the consent-item review is not approved yet, or
-the user wants to test the real login without touching live users. Recommend no when: the live app
+the user wants to test the real login without touching live users, or the live app may later
+change its consent items or authorize parameters (`console-steps.md` 6, "Staging for live
+changes"). Recommend no when: the live app
 already has all permissions and a test login is not needed. A test app also needs a developer
 channel (created in Kakao Business, then made public) if the consent screen should show channel-add.
 
@@ -183,6 +185,9 @@ Write the confirmed values to `<service-repo>/.kakao-sync/intake.json` and add t
 ```
 
 Optional field `business_number`: when set, the script checks that the site shows it.
+Optional field `login_start_urls` (예: `["https://<domain>/auth/kakao/start"]`): every route that
+redirects to the Kakao authorize URL. The script fails when that redirect carries `scope`
+(`api-readback.md` 1).
 `level` is `required`, `optional` or `on_demand` (이용 중 동의). Scope IDs are the console IDs:
 `profile_nickname`, `profile_image`, `account_email`, `name`, `gender`, `age_range`, `birthday`,
 `birthyear`, `phone_number`, `account_ci`, `shipping_address`, `plusfriends`.

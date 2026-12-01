@@ -128,8 +128,9 @@ curl -G "https://kapi.kakao.com/v2/api/talk/channels" \
 ```
 
 - `relation` is `ADDED`, `BLOCKED` or `NONE`. `created_at` comes only with ADDED.
-- Needs the user's consent to `plusfriends`. Without it, the call fails; ask again with
-  the additional-consent flow (`scope=plusfriends`).
+- Needs the user's consent to `plusfriends`. Without it, the call fails. Ask for channel-add
+  only from a separate button the member can skip. Never put `plusfriends` in the login
+  `scope` (`api-readback.md` 1).
 - A user without KakaoTalk gets HTTP 400, code -501.
 - Server-side batch check: the same endpoint with `Authorization: KakaoAK ${ADMIN_KEY}`,
   `target_id_type=user_id`, `target_id=<member id>`.

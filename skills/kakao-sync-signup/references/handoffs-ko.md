@@ -87,6 +87,26 @@ If the intake did not collect the documents (an older run), add these steps befo
    - 끝나면 "테스트 로그인 완료"라고 보내 주세요. 약관 동의 내역과 채널 관계를 API로 읽어 확인할게요.
 ```
 
+Existing-member variant, for staging a live change (`console-steps.md` 6, "Staging for live changes"):
+
+1. Before you send it, keep only the optional items under test switched on.
+2. Build a fresh authorize URL only after the reply "준비됐어". A consent page left open expires.
+3. Open it and write down what the screen shows: the items and their 필수/선택 marks, no account data.
+4. On the reply "다시", build a new authorize URL and open it again.
+
+```text
+1. 테스트 앱 기존 회원 로그인 확인
+   - 이유: 운영 앱의 {바꿀 내용}을 바꾸기 전에, 이미 가입한 회원에게 어떤 화면이 뜨는지 테스트 앱에서 먼저 봐요. 동의 버튼은 본인 계정이라 직접 누르셔야 해요.
+   - 시간: 2분
+   - 할 일:
+     1. 바로 누를 수 있을 때 "준비됐어"라고 보내 주세요. 그때 제가 브라우저 탭 "{탭 제목}"에 새 로그인 화면을 열어요.
+     2. 제가 "열었어요"라고 보내면 그 탭을 보세요.
+     3. 동의 화면이 나오면 {시험할 선택, 예: 성별은 체크하지 않고} [동의하고 계속하기]를 누르세요.
+     4. {콜백 주소} 화면으로 돌아오면 끝이에요. 동의 화면 없이 바로 돌아와도 결과예요.
+   - 주의: [전체 선택하기]는 누르지 마세요. 선택 항목을 거절한 경우가 사라져요. "유효시간이 지났습니다"가 보이면 새로고침하지 말고 "다시"라고 보내 주세요. 제가 새 화면을 열어요.
+   - 끝나면 "기존 회원 로그인 완료"라고 보내 주세요. 동의 내역을 API로 읽어 예상 화면과 비교할게요.
+```
+
 ## 5. 저장·심사 신청 승인 (입력값에서 승인을 못 받았을 때만)
 
 ```text

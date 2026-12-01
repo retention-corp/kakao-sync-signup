@@ -18,6 +18,12 @@ fail=0
 if git grep -nI -E '/Users/[a-z]+/|op://|cfut_[A-Za-z0-9]{10,}|[0-9]{6}-[1-8][0-9]{6}' -- . ':!tools/public-check.sh' >/tmp/public-check.$$ 2>/dev/null; then
   echo "FAIL private paths or secret-like strings:"; cut -c1-160 /tmp/public-check.$$; fail=1
 fi
+# 1b. Email addresses, except the allow-list: example, company contact, Cloudflare privacy, noreply.
+git grep -nI -o -E '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' -- . ':!tools/public-check.sh' 2>/dev/null \
+  | grep -v -E ':(user@example\.com|simpson\.sim@retn\.kr|privacyquestions@cloudflare\.com|[^:]*no-?reply[^:]*)$' >/tmp/public-check.$$ || true
+if [[ -s /tmp/public-check.$$ ]]; then
+  echo "FAIL email addresses:"; cut -c1-160 /tmp/public-check.$$ | head -20; fail=1
+fi
 # 2. Deny words.
 for w in "${deny[@]}"; do
   if git grep -nI -F -- "$w" -- . ':!tools/public-check.sh' ':!tools/public-deny.txt' >/tmp/public-check.$$ 2>/dev/null; then

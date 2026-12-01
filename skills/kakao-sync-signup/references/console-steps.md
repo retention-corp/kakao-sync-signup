@@ -132,8 +132,10 @@ Each step lists who acts, and whether Kakao reviews it.
   앱 > 어드민 키):
   1. In the browser script, read the value inside `page.evaluate` and print one marker line,
      `KEY=<value>`.
-  2. In the shell, capture that output in a variable: `OUT=$(ego-browser nodejs <<'EOF' … EOF)`,
-     then `V=$(printf '%s\n' "$OUT" | sed -n 's/^KEY=//p')`. Print only `${#V}`.
+  2. In the shell, capture that output in a variable. `ego-browser nodejs` writes script output
+     to stderr (seen 2026-12-01), so merge it: `OUT=$(ego-browser nodejs 2>&1 <<'EOF' … EOF)`.
+     Stderr also carries notices, so read only the marker line:
+     `V=$(printf '%s\n' "$OUT" | sed -n 's/^KEY=//p')`. Print only `${#V}`.
   3. Pipe it straight to the store: `printf %s "$V" | vercel env add NAME production` (or the
      host's equivalent), and the password manager. `unset V` at the end.
 
@@ -235,6 +237,20 @@ Tested on auto-fde 2026-11-25 (original 1665131, test app 1665134).
 7. Add terms, turn them ON, turn 간편가입 ON. Open 동의 화면 미리보기 for the full screen.
 
 The test app proves the consent screen. It does not replace the live app's reviews.
+
+### Staging for live changes
+
+Use this before you merge any change to a live app's `scope`, `service_terms` or consent items.
+
+1. Write the expected screen for three groups: a new member, an existing member who agreed, and
+   an existing member who declined an optional item.
+2. Log in once with the test account while the test app has the live app's current settings.
+3. Apply the change in the test app only.
+4. Log in again with the same account. Write down what it sees.
+5. Compare each screen with the expected one.
+
+Before the hand-off (`handoffs-ko.md` 4b), switch off the optional items you are not testing.
+Then one [전체 선택하기] press cannot erase a case.
 
 ## 7. Console quirks (tested 2026-11-25)
 

@@ -125,6 +125,10 @@ Follow `references/console-steps.md` and `references/channel-steps.md`. Short or
 10. 개인정보 동의항목 request with the evidence pack (real services only). Review 3-5 business days.
 11. After approval: consent levels and purposes, consent preview.
 
+After each review submit (steps 4, 5 and 10), schedule a re-check of the review page at 3 and 5
+business days, and write both dates in the handoff note. Do not wait for an email or a relay.
+Review pages: `references/review-checklist.md` item 34.
+
 Test app (only if the user said yes in the intake): `references/console-steps.md` section 6.
 
 ### Phase 5. Human moments
@@ -144,6 +148,13 @@ in the intake, so the agent uploads them. For each moment:
 Read `references/api-readback.md`. The app must key members on Kakao `id`, handle an empty phone
 number, read ad consent with `GET /v2/user/service_terms` and store `agreed_at`, read channel
 friendship with `GET /v2/api/talk/channels`, and call unlink on withdrawal.
+
+- Before you merge any change to a live app's `scope`, `service_terms` or consent items, replay
+  it in the test app with an account that is already a member. Write down what that member sees
+  (`references/console-steps.md` 6, "Staging for live changes").
+- Probe every login entry point with no login, before and after each deploy that touches
+  authorize code: the `curl` probe in `references/api-readback.md` 1, or `login_start_urls` in
+  `precheck.py`. After a deploy, repeat it until the new deploy serves the new `scope`.
 
 ### Phase 7. Report
 
@@ -173,4 +184,5 @@ browser tool that can use the user's signed-in session.
 ## Handoff note
 
 For work that spans sessions, keep a note in the user's handoff folder (or the service repo) with
-three parts: done, next, and the exact resume command.
+three parts: done, next, and the exact resume command. For each submitted review, write the
+submit date, the review page URL and the re-check dates at 3 and 5 business days.

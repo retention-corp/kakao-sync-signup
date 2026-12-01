@@ -6,6 +6,7 @@ Sources:
 - REST API: https://developers.kakao.com/docs/latest/ko/kakaologin/rest-api
 - Sign-up flow checks: https://developers.kakao.com/docs/latest/ko/kakaosync/faq
 - Policy (unlink, destruction, 24-hour rule): https://developers.kakao.com/docs/latest/ko/kakaologin/common#policy
+- Error codes (KOE010, KOE320; read 2026-12-01): https://developers.kakao.com/docs/ko/kakaologin/trouble-shooting
 
 
 ## 1. Authorize
@@ -25,14 +26,26 @@ GET https://kauth.kakao.com/oauth/authorize
   `scope=account_email,phone_number,name,plusfriends`; gender and birthyear were 선택 in the
   console and in its privacy policy, but no member was ever asked for them. Grep the
   authorize URL code for `scope` in phase 6, and make code, console and policy agree.
+- Then probe what the live site sends, with no login. Run this for every login entry point,
+  before and after each deploy that touches authorize code. After a deploy, repeat it until
+  the new deploy serves the new value. It prints the status, the host and `scope` only:
+  the redirect also carries `client_id` (the REST API key), so do not print it whole.
+  ```bash
+  curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' '<login-start URL>' \
+    | awk '{ s = "none"; if (match($2, /[?&]scope=[^&]*/)) s = substr($2, RSTART + 7, RLENGTH - 7);
+             split($2, u, "/"); print $1, u[3], "scope=" s }'
+  ```
+  Expect `302 kauth.kakao.com scope=none`. `precheck.py` runs the same probe on
+  `login_start_urls`.
 - Never "fix" that by adding the missing items to `scope`. A `scope` request is an
   additional-consent request: "사용자는 필요한 동의항목에 동의하거나 동의하지 않고 취소 버튼을
   눌러 동의 화면을 닫을 수 있습니다 … 사용자가 취소한 경우 access_denied" (kakaologin/utilize,
   동의항목 추가 동의 요청 3). Seen 2026-11-27 on a live app: after `gender,birthyear` were
   added, an existing member saw "(Required) Consent to the provision of personal information
   by Kakao — Gender, Birth Year". A member who declines cannot log in. The change was
-  reverted the same day. The same trap applies to `plusfriends` in a `scope` list: a member
-  who declined the channel at sign-up sees it as (Required) at every login.
+  reverted the same day. Inferred from the additional-consent doc, not observed (only gender
+  and birthyear were): the same trap applies to `plusfriends` in a `scope` list, so a member
+  who declined the channel at sign-up would see it as (Required) at every login.
 - Verified 2026-12-01 in a test app with a real account: with no `scope`, a new member sees
   the console's 필수/선택 items and the 간편가입 terms; an existing member logs in with no
   consent screen, and items enabled later stay `*_needs_agreement=true`. So drop `scope`,
@@ -52,6 +65,11 @@ GET https://kauth.kakao.com/oauth/authorize
    [REST API 키 수정] ("클라이언트 시크릿 코드 값은 [REST API 키 수정] 페이지에서 확인할 수
    있습니다"). That page has two "코드" values: the first is 카카오 로그인, the second is
    비즈니스 인증. The wrong one gives KOE010.
+   KOE320: "동일한 인가 코드를 두 번 이상 사용하거나, 이미 만료된 인가 코드를 사용한 경우, 혹은
+   인가 코드를 찾을 수 없는 경우" (kakaologin/trouble-shooting). The code was reused, expired or
+   not found. The credentials are fine; get a new code.
+   Preflight before a real-login hand-off: send the token request with a dummy `code`. Expect
+   KOE320. KOE010 means the secret is wrong. Both seen 2026-12-01 in a test app.
 3. Key the member on `id` (회원번호). It survives withdrawal and re-join while
    사용자 아이디 고정 is on (it is on by default; shown on 카카오 로그인 > 고급). Email and
    phone change; do not key on them.
@@ -61,6 +79,9 @@ GET https://kauth.kakao.com/oauth/authorize
 5. Phone: empty for Kakao accounts without KakaoTalk. Ask for it on the service page or
    proceed without it.
 6. Email: use it only when `is_email_valid` and `is_email_verified` are true.
+7. Log one line per callback outcome: success, `error=access_denied`, and each Kakao KOE
+   code. Hosting runtime logs keep only requests that print output. Without these lines, a
+   consent regression cannot be counted.
 
 Call a user-info API within 24 hours of the first login, or Kakao unlinks the user as an
 unfinished sign-up (rule since 2020-12-28).

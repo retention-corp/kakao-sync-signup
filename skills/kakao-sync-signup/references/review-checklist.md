@@ -139,7 +139,11 @@ evidence, the privacy policy, and the live service.
 
 ## H. After submit
 
-34. [ ] Record the submit date. Expect 3-5 business days.
+34. [ ] Record the submit date. Expect 3-5 business days. Schedule a re-check of the review
+    page at 3 and 5 business days, and write both dates in the handoff note. Do not wait for
+    an email or a relay. Review pages: Kakao Business
+    `https://business.kakao.com/space/<space>/channel/<channel ID>/settings/review` (business
+    channel); Developers console `/config/review` (channel link, consent items).
 35. [ ] On rejection, read the reason under 앱 > 추가 기능 신청 > 심사 사유 > 확인, match
     it in `rejection-reasons.md`, fix, and re-apply from the same 신청 button. In the
     re-application, write what you fixed and where (수집 사유 or 추가 정보 field), as the
