@@ -19,6 +19,7 @@
 | 앱 생성, 비즈 앱 전환, 신청 자격 확인, 카카오 로그인, Redirect URI | 실제 실행 |
 | 테스트 앱: 동의항목, 개발자 채널, 대표 채널, 약관 3개, 간편가입 | 실제 실행 |
 | 약관·처리방침·광고 동의 페이지 작성과 배포, 사전 점검 | 실제 실행 |
+| 테스트 앱 실제 로그인 뒤 약관 동의·채널 관계 API 읽기 | 실제 실행 |
 | 비즈니스 채널 심사 신청(서류·소명 입력) | 실제 실행, 출시 전 서비스라 반려 |
 | 정식 앱의 채널 연결, 간편가입, 개인정보 동의항목 심사 | 아직 실행 못 함(정식 운영 서비스로 확인 필요) |
 
@@ -78,7 +79,7 @@ ln -s "$(pwd)/kakao-sync-signup/skills/kakao-sync-signup" ~/.claude/skills/kakao
 | `skills/kakao-sync-signup/SKILL.md` | 에이전트용 작업 순서와 규칙 |
 | `skills/kakao-sync-signup/references/` | 처음 묻는 항목, 콘솔 단계, 채널 단계, 심사 점검표, 반려 사유, 광고 동의 규칙, 증빙 파일, 사람 인계 문구, 앱 코드 연동 |
 | `skills/kakao-sync-signup/scripts/` | `precheck.py`, `console-helpers.mjs`, `clean-shot.mjs`, `scan-shots.swift` |
-| `docs/build-log/2026-11-25-auto-fde.md` | 가상 제품 auto-fde로 실제로 해 보며 막힌 곳 27개 |
+| `docs/build-log/2026-11-25-auto-fde.md` | 가상 제품 auto-fde로 실제로 해 보며 막힌 곳 29개 |
 | `docs/screenshots/2026-11-25-auto-fde/` | 그 과정의 가린 캡처 30장 |
 | `auto-fde/site/` | auto-fde 이용약관·개인정보처리방침·광고성 정보 수신 동의 예시 페이지와 Cloudflare Workers 배포 설정 |
 | `tools/public-check.sh` | 공개 전 누출 검사(개인 경로·키·금지어·캡처 글자 인식) |

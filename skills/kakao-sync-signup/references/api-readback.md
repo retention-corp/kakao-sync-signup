@@ -31,9 +31,13 @@ GET https://kauth.kakao.com/oauth/authorize
   동의항목 추가 동의 요청 3). Seen 2026-11-27 on a live app: after `gender,birthyear` were
   added, an existing member saw "(Required) Consent to the provision of personal information
   by Kakao — Gender, Birth Year". A member who declines cannot log in. The change was
-  reverted the same day. To collect a 선택 item, test the no-`scope` path in a test app with a
-  member who already exists, and ask the optional item later with a separate
-  additional-consent button that the member can skip.
+  reverted the same day. The same trap applies to `plusfriends` in a `scope` list: a member
+  who declined the channel at sign-up sees it as (Required) at every login.
+- Verified 2026-12-01 in a test app with a real account: with no `scope`, a new member sees
+  the console's 필수/선택 items and the 간편가입 terms; an existing member logs in with no
+  consent screen, and items enabled later stay `*_needs_agreement=true`. So drop `scope`,
+  set every console item you do not use to 사용 안 함 (예: talk_message), and ask an
+  existing member for a new optional item only from a separate, skippable button.
 - `service_terms`: only to ask for specific terms later; it must include at least one
   필수 term or no screen appears. Do not send it on first sign-up.
 - With OpenID Connect ON, any `scope` request must include `openid`.
@@ -44,6 +48,10 @@ GET https://kauth.kakao.com/oauth/authorize
    `client_id`, `client_secret` (ON by default), `redirect_uri`, `code`. Put the secret in
    the form body, never in the URL.
 2. `GET https://kapi.kakao.com/v2/user/me` with `Authorization: Bearer`.
+   The client secret is not on the key card. It is on 앱 > 플랫폼 키 > REST API 키 >
+   [REST API 키 수정] ("클라이언트 시크릿 코드 값은 [REST API 키 수정] 페이지에서 확인할 수
+   있습니다"). That page has two "코드" values: the first is 카카오 로그인, the second is
+   비즈니스 인증. The wrong one gives KOE010.
 3. Key the member on `id` (회원번호). It survives withdrawal and re-join while
    사용자 아이디 고정 is on (it is on by default; shown on 카카오 로그인 > 고급). Email and
    phone change; do not key on them.

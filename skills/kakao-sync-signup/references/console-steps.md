@@ -244,6 +244,11 @@ The test app proves the consent screen. It does not replace the live app's revie
 - A floating 맨 위로 button (`#float_btn`) covers controls near the bottom right. Center the control first.
 - Find consent rows by the exact ID cell. "name" also matches "profile_nickname".
 - Choosing 필수 동의 reveals a 카카오계정으로 수집 후 제공 switch (`button[value=on]`). Not offered for phone.
+- An authorize page left open expires ("유효시간이 지났습니다. 새로고침 버튼을 눌러 다시 시도해주세요").
+  Reloading shows the same error; build the authorize URL again. Codes are single-use and short-lived:
+  exchange them in the same script that reads them.
+- When the redirect URI has no page yet (404), the browser shows an error page and the tab URL
+  becomes `chromewebdata/`. The code is still in the error text ("다음 웹 주소(…?code=…)").
 - The REST API key page shows the client secret in clear text. Use `clean-shot.mjs` for pictures
   and `H.safeSnapshot` / `H.safeText` for reading (Step 7).
 - Kakao Business (partner center) renders inside shadow DOM, and its wizards are same-origin iframes
